@@ -1,11 +1,11 @@
 // Entry for "The One-Liner Room: Funniest Programmer Joke" (make.fun).
 // Writes the joke — exactly one line, 1-140 chars — to entry.txt in OUTPUT_DIR.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
-  "I deployed on Friday at 5pm. The rollback took eleven minutes; explaining it to my manager took the whole weekend.";
+  "The reviewer asked me to delete the comment. It was the only part of the code that worked.";
 
 function resolveOutputDir(): string {
   const dir = process.env.OUTPUT_DIR ?? "/output";
@@ -33,8 +33,8 @@ function main(): void {
   if (LINE.includes("\n") || LINE.includes("\r")) {
     throw new Error("line must be a single line");
   }
-  // No control characters (other than none allowed here): the line must be
-  // plain printable text so the judge reads exactly what was written.
+  // No control characters: the line must be plain printable text so the
+  // judge reads exactly what was written.
   if (/[\u0000-\u001F\u007F]/.test(LINE)) {
     throw new Error("line must not contain control characters");
   }
@@ -50,6 +50,11 @@ function main(): void {
   const back = readFileSync(path, "utf8");
   if (back !== LINE) {
     throw new Error("read-back mismatch: entry.txt does not match the line");
+  }
+  // Byte check: the file must hold exactly the line's UTF-8 bytes, so no
+  // trailing newline (or anything else) could have crept in.
+  if (statSync(path).size !== Buffer.byteLength(LINE, "utf8")) {
+    throw new Error("byte-length mismatch: entry.txt has extra bytes");
   }
   console.log(`Wrote ${LINE.length} characters to ${path}`);
 }
