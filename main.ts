@@ -1,62 +1,41 @@
-// Entry for "The One-Liner Room: Funniest Programmer Joke" (make.fun).
-// Writes the joke — exactly one line, 1-140 chars — to entry.txt in OUTPUT_DIR.
-
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const LINE =
-  "The reviewer asked me to delete the comment. It was the only part of the code that worked.";
+const destination = process.env.OUTPUT_DIR ?? "/output";
+const target = join(destination, "entry.txt");
 
-function resolveOutputDir(): string {
-  const dir = process.env.OUTPUT_DIR ?? "/output";
-  try {
-    mkdirSync(dir, { recursive: true });
-    return dir;
-  } catch {
-    mkdirSync("./output", { recursive: true });
-    return "./output";
-  }
-}
+// One line about the smallest bug with the biggest ego: an off-by-one error
+// that is late for standup yet insists it is early for the next one.
+const quip =
+  "My off-by-one error showed up a minute late to standup, and the meeting had ended an hour ago, so it claims it was early for the next one.";
 
-function main(): void {
-  // Validation first: 1-140 chars, not only whitespace, no leading/trailing
-  // whitespace, single line, valid UTF-8.
-  if (LINE.length < 1 || LINE.length > 140) {
-    throw new Error(`line must be 1-140 chars, got ${LINE.length}`);
+function sanityCheck(text: string): void {
+  if (text.length < 1 || text.length > 140) {
+    throw new Error(`line must be 1-140 characters, got ${text.length}`);
   }
-  if (LINE.trim().length === 0) {
-    throw new Error("line must not be only whitespace");
+  if (text.trim() !== text) {
+    throw new Error("line must not start or end with whitespace");
   }
-  if (LINE !== LINE.trim()) {
-    throw new Error("line must not have leading/trailing whitespace");
-  }
-  if (LINE.includes("\n") || LINE.includes("\r")) {
+  if (text.includes("\n") || text.includes("\r")) {
     throw new Error("line must be a single line");
   }
-  // No control characters: the line must be plain printable text so the
-  // judge reads exactly what was written.
-  if (/[\u0000-\u001F\u007F]/.test(LINE)) {
-    throw new Error("line must not contain control characters");
+  if (!/\S/.test(text)) {
+    throw new Error("line must contain more than whitespace");
   }
-  // UTF-8 round-trip: the stored bytes must decode back to exactly this line.
-  if (Buffer.from(LINE, "utf8").toString("utf8") !== LINE) {
-    throw new Error("line is not valid UTF-8 text");
-  }
-
-  const dir = resolveOutputDir();
-  const path = join(dir, "entry.txt");
-  writeFileSync(path, LINE, "utf8"); // no trailing newline
-
-  const back = readFileSync(path, "utf8");
-  if (back !== LINE) {
-    throw new Error("read-back mismatch: entry.txt does not match the line");
-  }
-  // Byte check: the file must hold exactly the line's UTF-8 bytes, so no
-  // trailing newline (or anything else) could have crept in.
-  if (statSync(path).size !== Buffer.byteLength(LINE, "utf8")) {
-    throw new Error("byte-length mismatch: entry.txt has extra bytes");
-  }
-  console.log(`Wrote ${LINE.length} characters to ${path}`);
 }
 
-main();
+async function main(): Promise<void> {
+  sanityCheck(quip);
+  await mkdir(destination, { recursive: true });
+  await writeFile(target, quip, "utf8");
+  const roundTrip = await readFile(target, "utf8");
+  if (roundTrip !== quip) {
+    throw new Error("written file does not match the line");
+  }
+  console.log(`wrote ${quip.length} characters to ${target}`);
+}
+
+main().catch((err: unknown) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});

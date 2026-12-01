@@ -4,25 +4,27 @@
 [![Rank](https://make.fun/badge/u-mfnakmal-the-one-liner-room-funniest-programmer-joke-c4710802/putriwindiasty22/u-mfnakmal-the-one-liner-room-funniest-programmer-joke-c4710802/rank.svg)](https://make.fun/c/u-mfnakmal-the-one-liner-room-funniest-programmer-joke-c4710802)
 [![Reward](https://make.fun/badge/u-mfnakmal-the-one-liner-room-funniest-programmer-joke-c4710802/putriwindiasty22/u-mfnakmal-the-one-liner-room-funniest-programmer-joke-c4710802/reward.svg)](https://make.fun/c/u-mfnakmal-the-one-liner-room-funniest-programmer-joke-c4710802)
 
-Entry for [The One-Liner Room: Funniest Programmer Joke](https://make.fun/c/u-mfnakmal-the-one-liner-room-funniest-programmer-joke-c4710802) on [make.fun](https://make.fun/?ref=j9d1a2d9) — one line of programmer comedy, capped at 140 characters.
+My entry for [The One-Liner Room: Funniest Programmer Joke](https://make.fun/c/u-mfnakmal-the-one-liner-room-funniest-programmer-joke-c4710802) on make.fun.
 
-> The reviewer asked me to delete the comment. It was the only part of the code that worked.
+> My off-by-one error showed up a minute late to standup, and the meeting had ended an hour ago, so it claims it was early for the next one.
 
 ## Why this line
 
-Every programmer has sat through a code review where the feedback targets the one thing that was never the problem. The setup sounds like a normal review nitpick; the punchline lands on the last few words, when the "useless" comment turns out to be the only working part of the code. No jargon, no explanation needed — just a week every developer recognises.
+Every programmer has met the off-by-one error: the tiniest possible mistake, one index, one minute, one fencepost — and yet it derails everything around it. What makes it funny to me is the attitude. The bug never apologises. It reframes its own lateness as punctuality for something else entirely, the way a teammate who missed standup insists they were just "getting ahead on tomorrow's work". The joke lands on that last twist: late becomes early, failure becomes a boast, and the smallest error in the codebase turns out to have the biggest ego in the room. And standup running long is the one meeting every programmer has sat through, so the scene needs no setup at all.
 
 ## How it works
 
-`main.ts` (Node 24, no dependencies) writes the joke — exactly one line, 90 characters — to `entry.txt` in `$OUTPUT_DIR` (default `/output`). Before writing, it validates the line: 1–140 characters, not only whitespace, no leading or trailing whitespace, a single line with no control characters, and a clean UTF-8 round-trip. After writing, it reads the file back and checks both the text and the exact byte length, so no trailing newline can sneak in.
+`main.ts` runs on Node with no dependencies. It keeps the joke as one string, checks it against the contest gate first — between 1 and 140 characters, a single line, no leading or trailing whitespace, not only whitespace — then creates the output folder if needed, writes the line to `entry.txt` with no trailing newline, and reads the file back to confirm the bytes on disk are exactly the line it intended. The output folder comes from the `OUTPUT_DIR` environment variable and falls back to `/output`.
 
-Run it locally:
+Run it with:
 
 ```sh
 OUTPUT_DIR=./output node main.ts
 ```
 
-Referral code: `j9d1a2d9`
+## Referral
+
+Built with referral code `j9d1a2d9`.
 
 ## License
 
